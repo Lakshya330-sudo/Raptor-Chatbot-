@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raptor Ask — Test</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0d0f17;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, #7c6fff, #4fa3ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 28px;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+    input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #2d2f3e;
+      background: #161825;
+      color: #e2e8f0;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus { border-color: #7c6fff; }
+    button {
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #7c6fff, #4fa3ff);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #output {
+      width: 100%;
+      max-width: 720px;
+      background: #161825;
+      border: 1px solid #2d2f3e;
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 200px;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #c9d6f0;
+    }
+    .sources {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: #7c6fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚡ Raptor Ask</h1>
+  <div class="input-row">
+    <input id="query" type="text" value="What is the latest news in AI?" placeholder="Ask something..." />
+    <button id="btn" onclick="run()">Ask</button>
+  </div>
+  <div id="output">Response will stream here...</div>
+
+  <script>
+    async function run() {
+      const query = document.getElementById('query').value.trim();
+      if (!query) return;
+      const btn = document.getElementById('btn');
+      const output = document.getElementById('output');
+      btn.disabled = true;
+      output.textContent = '';
+
+      try {
+        const res = await fetch('http://localhost:3000/Raptor_ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          output.textContent += decoder.decode(value, { stream: true });
+          window.scrollTo(0, document.body.scrollHeight);
+        }
+      } catch (e) {
+        output.textContent = 'Error: ' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('query').addEventListener('keydown', e => {
+      if (e.key === 'Enter') run();
+    });
+  </script>
+</body>
+</html>

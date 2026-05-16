@@ -1,0 +1,43 @@
+# Environment variables - NEVER commit these
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Prisma generated client
+backend/prisma/generated/
+
+# Build outputs
+dist/
+build/
+.next/
+
+# Bun
+bun.lock
+**/.bun/
+
+# Logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# TypeScript
+*.tsbuildinfo
